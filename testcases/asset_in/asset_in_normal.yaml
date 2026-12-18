@@ -1,0 +1,35 @@
+基础配置:
+  用例类型: ApiCase
+  用例标题: 资产入库-服务器正向入库
+  一级模块: 工单ORDER-资产入库
+  二级模块: 服务器入库流程
+  前置脚本: ""
+  后置脚本: ""
+用例数据:
+  - data_id: "case01"
+    asset_type: "server"
+    model_index: 0
+    asset_sn: "SERVER-20261031-001"
+  - data_id: "case02"
+    asset_type: "memory"
+    model_index: 1
+    asset_sn: "MEM-20261031-001"
+用例步骤:
+  - 步骤名称: 提交资产入库工单
+    操作类型: 发送请求POST
+    请求地址: "{{env_config.apiurl}}{{env_config.order_prefix}}asset/in"
+    请求头:
+      Authorization: "{{token}}"
+    请求类型: json
+    请求数据:
+      asset_type: "{{data.asset_type}}"
+      model_id: "{{plm_model_list[data.model_index].id}}"
+      asset_sn: "{{data.asset_sn}}"
+  - 步骤名称: 提取工单编号
+    操作类型: 提取数据JSON
+    表达式: "$.data.orderNo"
+    变量名: new_order_no
+  - 步骤名称: 断言返回码成功
+    操作类型: 断言文本相等
+    期望结果: "0"
+    实际结果: "{{$.code}}"
